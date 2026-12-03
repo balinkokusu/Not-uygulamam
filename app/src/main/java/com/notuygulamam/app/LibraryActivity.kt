@@ -785,7 +785,12 @@ class LibraryActivity : Activity() {
     private fun showEditor(existing: LibraryItem?, isFolder: Boolean, presetPlanner: Int = 0) {
         val draft = existing?.copy() ?: LibraryItem(store.newId(), isFolder, "", folderId)
         if (existing == null) draft.color = palette[if (isFolder) 4 else 0]
-        var paperIdx = if (presetPlanner > 0) Paper.values().size else Paper.RULED.ordinal
+        // hazır defterler kâğıt listesinin sonunda: (tür, yıl); tür 0 planlayıcı, 1 dikey haftalık, 2 yatay haftalık, 3 günlük saatli
+        val readyKinds = arrayOf("Günlük ajanda (her gün 2 sayfa, saatli)", "Haftalık ajanda (dikey)", "Haftalık ajanda (yatay, saatli)", "Planlayıcı")
+        val readyKindCodes = intArrayOf(3, 1, 2, 0)
+        val ready = ArrayList<Pair<Int, Int>>()
+        for (y in intArrayOf(this.plannerYear, this.plannerYear + 1)) for (k in readyKindCodes) ready.add(Pair(k, y))
+        var paperIdx = if (presetPlanner > 0) Paper.values().size + maxOf(0, ready.indexOf(Pair(presetPlanner / 10000, presetPlanner % 10000))) else Paper.RULED.ordinal
         val plannerKind = presetPlanner / 10000
         val plannerYear = if (presetPlanner > 0) presetPlanner % 10000 else this.plannerYear
         if (existing == null && presetPlanner > 0) draft.title = (if (plannerKind > 0) "Ajanda " else "Planlayıcı ") + plannerYear
@@ -915,10 +920,14 @@ class LibraryActivity : Activity() {
             content.addView(photoRow)
 
             if (existing == null) {
-                content.addView(label("İlk sayfanın kâğıdı (ya da hazır defter)"))
-                val plannerPage = Pair("Planlayıcı " + plannerYear, Paper.YEAR)
-                val entries = Paper.values().map { Pair(it.label, it) } + plannerPage
-                content.addView(PaperGrid(this, entries, paperIdx, Color.WHITE) { i -> paperIdx = i })
+                content.addView(label("İlk sayfanın kâğıdı ya da hazır defter (hazır defterler listenin sonunda, tarihleri kendiliğinden dolu)"))
+                val readyEntries = ready.map { (k, y) ->
+                    Pair("$y · " + readyKinds[readyKindCodes.indexOf(k)], when (k) { 3 -> Paper.DAY_L; 1 -> Paper.WEEK_V; 2 -> Paper.WEEK_H; else -> Paper.YEAR })
+                }
+                val entries = readyEntries + Paper.values().map { Pair(it.label, it) }
+                val ps = Paper.values().size
+                val gridIdx = if (paperIdx >= ps) paperIdx - ps else paperIdx + ready.size
+                content.addView(PaperGrid(this, entries, gridIdx, Color.WHITE) { g -> paperIdx = if (g < ready.size) ps + g else g - ready.size })
                 content.addView(chooser)
                 content.addView(label("Sayfa görünümü"))
                 content.addView(viewGroup)
@@ -942,7 +951,9 @@ class LibraryActivity : Activity() {
                     if (!isFolder) {
                         val nb: Notebook
                         if (paperIdx >= Paper.values().size) {
-                            nb = if (plannerKind == 3) Planner.buildDaily(plannerYear) else if (plannerKind > 0) Planner.buildAgenda(plannerYear, plannerKind == 2) else Planner.build(plannerYear)
+                            val (rk, ry) = ready[(paperIdx - Paper.values().size).coerceIn(0, ready.size - 1)]
+                            nb = if (rk == 3) Planner.buildDaily(ry) else if (rk > 0) Planner.buildAgenda(ry, rk == 2) else Planner.build(ry)
+                            if (draft.title.isEmpty() || draft.title == "Adsız defter") draft.title = (if (rk == 3) "Günlük ajanda " else if (rk > 0) "Ajanda " else "Planlayıcı ") + ry
                         } else {
                             nb = Notebook()
                             nb.pages.add(PageData(paper = Paper.values()[paperIdx]))
