@@ -26,7 +26,9 @@ object Stickers {
         "SUNUM", "BAŞVURU", "SON GÜN", "RAPOR", "SPOR", "ÖDEME", "PROJE",
         "Tarot: kart arkası", "Tarot: Büyücü", "Tarot: Başrahibe", "Tarot: İmparatoriçe", "Tarot: Âşıklar", "Tarot: Ermiş",
         "Tarot: Kader Çarkı", "Tarot: Güç", "Tarot: Kule", "Tarot: Yıldız", "Tarot: Ay", "Tarot: Güneş", "Tarot: Dünya",
-        "Tarot: Kupa", "Tarot: Asa", "Tarot: Kılıç", "Tarot: Tılsım"
+        "Tarot: Kupa", "Tarot: Asa", "Tarot: Kılıç", "Tarot: Tılsım",
+        "Tarot: Deli", "Tarot: İmparator", "Tarot: Başrahip", "Tarot: Savaş Arabası", "Tarot: Adalet",
+        "Tarot: Asılan Adam", "Tarot: Ölüm", "Tarot: Denge", "Tarot: Şeytan", "Tarot: Mahkeme"
     )
     /** Çıkartma penceresindeki konu grupları. */
     val groups = listOf(
@@ -37,7 +39,7 @@ object Stickers {
         Pair("Yiyecek ve içecek", intArrayOf(22, 45, 33, 44, 41, 42, 43, 75, 79)),
         Pair("Sağlık ve spor", intArrayOf(68, 69, 70, 73, 74)),
         Pair("Gezi, kutlama ve eğlence", intArrayOf(71, 72, 47, 56, 57, 46, 29, 49)),
-        Pair("Tarot kartları", intArrayOf(96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112))
+        Pair("Tarot kartları", intArrayOf(96, 113, 97, 98, 99, 114, 115, 100, 116, 103, 101, 102, 117, 118, 119, 120, 121, 104, 105, 106, 107, 122, 108, 109, 110, 111, 112))
     )
     private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = android.graphics.Typeface.DEFAULT_BOLD }
 
@@ -103,7 +105,7 @@ object Stickers {
     fun aspect(kind: Int): Float = when (kind) {
         6, 7 -> 3.2f
         in 62..67, in 81..95 -> 3.2f
-        in 96..112 -> 0.6f
+        in 96..122 -> 0.6f
         8 -> 2.6f
         9 -> 0.55f
         11 -> 1.8f
@@ -906,6 +908,112 @@ object Stickers {
                 f(c, gold); rect.set(-r * 0.45f, cy + r * 0.4f, r * 0.45f, cy + r * 0.52f); c.drawRoundRect(rect, r * 0.06f, r * 0.06f, fill)
                 f(c, Color.rgb(132, 96, 66)); c.drawRect(-r * 0.07f, cy + r * 0.52f, r * 0.07f, cy + r * 0.85f, fill)
                 f(c, gold); c.drawCircle(0f, cy + r * 0.9f, r * 0.1f, fill)
+            }
+            113 -> { // deli
+                val r = tarotFrame(c, w, h, "0", "DELİ"); val cy = -h * 0.02f
+                f(c, Color.rgb(252, 214, 90)); c.drawCircle(r * 0.5f, cy - r * 0.6f, r * 0.3f, fill)
+                f(c, Color.rgb(150, 130, 110)); tri(c, -r * 0.95f, cy + r * 0.95f, r * 0.6f, cy + r * 0.95f, -r * 0.95f, cy + r * 0.1f)
+                line.setColor(Color.rgb(132, 96, 66)); line.strokeWidth = w * 0.03f; c.drawLine(-r * 0.7f, cy - r * 0.1f, r * 0.2f, cy - r * 0.55f, line)
+                f(c, Color.rgb(200, 80, 80)); c.drawCircle(-r * 0.68f, cy - r * 0.02f, r * 0.15f, fill)
+                f(c, Color.WHITE)
+                for (k in 0 until 5) { val an = Math.toRadians(k * 72.0); c.drawCircle(r * 0.1f + (cos(an) * r * 0.13f).toFloat(), cy + r * 0.3f + (sin(an) * r * 0.13f).toFloat(), r * 0.1f, fill) }
+                f(c, gold); c.drawCircle(r * 0.1f, cy + r * 0.3f, r * 0.06f, fill)
+            }
+            114 -> { // imparator
+                val r = tarotFrame(c, w, h, "IV", "İMPARATOR"); val cy = -h * 0.02f
+                f(c, Color.rgb(200, 70, 60)); c.drawRect(-r * 0.6f, cy - r * 0.6f, r * 0.6f, cy + r * 0.95f, fill)
+                line.setColor(gold); line.strokeWidth = w * 0.03f
+                rect.set(-r * 0.95f, cy - r * 0.95f, -r * 0.45f, cy - r * 0.45f); c.drawArc(rect, 0f, 300f, false, line)
+                rect.set(r * 0.45f, cy - r * 0.95f, r * 0.95f, cy - r * 0.45f); c.drawArc(rect, 240f, 300f, false, line)
+                f(c, gold); c.drawCircle(0f, cy + r * 0.05f, r * 0.25f, fill)
+                line.setColor(cream); line.strokeWidth = w * 0.02f; c.drawLine(0f, cy - r * 0.2f, 0f, cy - r * 0.45f, line); c.drawLine(-r * 0.1f, cy - r * 0.35f, r * 0.1f, cy - r * 0.35f, line)
+            }
+            115 -> { // başrahip
+                val r = tarotFrame(c, w, h, "V", "BAŞRAHİP"); val cy = -h * 0.02f
+                line.setColor(gold); line.strokeWidth = w * 0.035f
+                c.drawLine(0f, cy - r * 0.95f, 0f, cy + r * 0.3f, line)
+                c.drawLine(-r * 0.2f, cy - r * 0.75f, r * 0.2f, cy - r * 0.75f, line)
+                c.drawLine(-r * 0.3f, cy - r * 0.55f, r * 0.3f, cy - r * 0.55f, line)
+                c.drawLine(-r * 0.4f, cy - r * 0.35f, r * 0.4f, cy - r * 0.35f, line)
+                line.setColor(navy); line.strokeWidth = w * 0.025f
+                for (sg in intArrayOf(-1, 1)) {
+                    c.drawLine(sg * -r * 0.55f, cy + r * 0.45f, sg * r * 0.45f, cy + r * 0.95f, line)
+                    c.drawCircle(sg * -r * 0.62f, cy + r * 0.4f, r * 0.1f, line)
+                }
+            }
+            116 -> { // savaş arabası
+                val r = tarotFrame(c, w, h, "VII", "SAVAŞ ARABASI"); val cy = -h * 0.02f
+                f(c, Color.rgb(90, 120, 190)); path.reset(); path.moveTo(-r * 0.8f, cy - r * 0.55f); path.quadTo(0f, cy - r * 0.95f, r * 0.8f, cy - r * 0.55f); path.close(); c.drawPath(path, fill)
+                f(c, gold, 220); for (x in floatArrayOf(-0.4f, 0f, 0.4f)) star(c, r * x, cy - r * 0.68f, r * 0.08f, 0.45f, 5)
+                line.setColor(navy); line.strokeWidth = w * 0.02f; c.drawLine(-r * 0.7f, cy - r * 0.55f, -r * 0.7f, cy + r * 0.1f, line); c.drawLine(r * 0.7f, cy - r * 0.55f, r * 0.7f, cy + r * 0.1f, line)
+                f(c, Color.rgb(170, 170, 180)); c.drawRect(-r * 0.8f, cy + r * 0.1f, r * 0.8f, cy + r * 0.55f, fill)
+                f(c, gold); star(c, 0f, cy + r * 0.32f, r * 0.13f, 0.45f, 8)
+                f(c, navy); c.drawCircle(-r * 0.5f, cy + r * 0.7f, r * 0.24f, fill); c.drawCircle(r * 0.5f, cy + r * 0.7f, r * 0.24f, fill)
+                f(c, gold); c.drawCircle(-r * 0.5f, cy + r * 0.7f, r * 0.08f, fill); c.drawCircle(r * 0.5f, cy + r * 0.7f, r * 0.08f, fill)
+            }
+            117 -> { // adalet
+                val r = tarotFrame(c, w, h, "XI", "ADALET"); val cy = -h * 0.02f
+                line.setColor(navy); line.strokeWidth = w * 0.025f
+                c.drawLine(0f, cy - r * 0.75f, 0f, cy + r * 0.85f, line); c.drawLine(-r * 0.75f, cy - r * 0.6f, r * 0.75f, cy - r * 0.6f, line)
+                c.drawLine(-r * 0.6f, cy + r * 0.85f, r * 0.6f, cy + r * 0.85f, line)
+                line.strokeWidth = w * 0.012f
+                for (sg in intArrayOf(-1, 1)) {
+                    val x = sg * r * 0.62f
+                    c.drawLine(x, cy - r * 0.6f, x - r * 0.22f, cy + r * 0.05f, line); c.drawLine(x, cy - r * 0.6f, x + r * 0.22f, cy + r * 0.05f, line)
+                    f(c, gold); rect.set(x - r * 0.3f, cy - r * 0.1f, x + r * 0.3f, cy + r * 0.2f); c.drawArc(rect, 0f, 180f, true, fill)
+                }
+                f(c, gold); tri(c, -r * 0.1f, cy - r * 0.75f, r * 0.1f, cy - r * 0.75f, 0f, cy - r * 0.95f)
+            }
+            118 -> { // asılan adam
+                val r = tarotFrame(c, w, h, "XII", "ASILAN ADAM"); val cy = -h * 0.02f
+                f(c, Color.rgb(132, 96, 66)); c.drawRect(-r * 0.8f, cy - r * 0.95f, r * 0.8f, cy - r * 0.78f, fill)
+                c.drawRect(-r * 0.8f, cy - r * 0.95f, -r * 0.63f, cy + r * 0.95f, fill); c.drawRect(r * 0.63f, cy - r * 0.95f, r * 0.8f, cy + r * 0.95f, fill)
+                line.setColor(navy); line.strokeWidth = w * 0.012f; c.drawLine(0f, cy - r * 0.78f, 0f, cy - r * 0.6f, line)
+                f(c, Color.rgb(90, 120, 190)); c.drawRect(-r * 0.15f, cy - r * 0.6f, r * 0.15f, cy - r * 0.35f, fill)
+                f(c, Color.rgb(200, 70, 60)); rect.set(-r * 0.25f, cy - r * 0.35f, r * 0.25f, cy + r * 0.3f); c.drawRoundRect(rect, r * 0.1f, r * 0.1f, fill)
+                f(c, Color.rgb(240, 210, 180)); c.drawCircle(0f, cy + r * 0.5f, r * 0.18f, fill)
+                f(c, gold, 140); c.drawCircle(0f, cy + r * 0.5f, r * 0.32f, fill); f(c, Color.rgb(240, 210, 180)); c.drawCircle(0f, cy + r * 0.5f, r * 0.18f, fill)
+            }
+            119 -> { // ölüm (dönüşüm): siyah bayrak üzerinde beyaz gül
+                val r = tarotFrame(c, w, h, "XIII", "ÖLÜM"); val cy = -h * 0.02f
+                f(c, Color.rgb(252, 214, 120)); rect.set(-r * 0.9f, cy + r * 0.45f, r * 0.9f, cy + r * 1.35f); c.drawArc(rect, 180f, 180f, true, fill)
+                line.setColor(Color.rgb(90, 80, 80)); line.strokeWidth = w * 0.025f; c.drawLine(-r * 0.6f, cy - r * 0.95f, -r * 0.6f, cy + r * 0.85f, line)
+                f(c, Color.rgb(40, 36, 40)); path.reset(); path.moveTo(-r * 0.58f, cy - r * 0.9f); path.lineTo(r * 0.7f, cy - r * 0.8f); path.lineTo(r * 0.55f, cy - r * 0.35f); path.lineTo(r * 0.7f, cy + r * 0.05f); path.lineTo(-r * 0.58f, cy + r * 0.0f); path.close(); c.drawPath(path, fill)
+                f(c, Color.WHITE)
+                for (k in 0 until 5) { val an = Math.toRadians(k * 72.0 - 90); c.drawCircle((cos(an) * r * 0.15f).toFloat(), cy - r * 0.45f + (sin(an) * r * 0.15f).toFloat(), r * 0.12f, fill) }
+                f(c, gold); c.drawCircle(0f, cy - r * 0.45f, r * 0.07f, fill)
+            }
+            120 -> { // denge
+                val r = tarotFrame(c, w, h, "XIV", "DENGE"); val cy = -h * 0.02f
+                line.setColor(Color.rgb(110, 160, 226)); line.strokeWidth = w * 0.04f
+                path.reset(); path.moveTo(-r * 0.45f, cy - r * 0.35f); path.quadTo(0f, cy - r * 0.05f, r * 0.4f, cy + r * 0.35f); c.drawPath(path, line)
+                for ((x, y, rot) in listOf(Triple(-0.5f, -0.55f, 30f), Triple(0.5f, 0.55f, -15f))) {
+                    c.save(); c.rotate(rot, r * x, cy + r * y)
+                    f(c, gold); path.reset(); path.moveTo(r * x - r * 0.3f, cy + r * y - r * 0.25f); path.lineTo(r * x + r * 0.3f, cy + r * y - r * 0.25f); path.lineTo(r * x + r * 0.2f, cy + r * y + r * 0.25f); path.lineTo(r * x - r * 0.2f, cy + r * y + r * 0.25f); path.close(); c.drawPath(path, fill)
+                    c.restore()
+                }
+                f(c, gold, 160); star(c, -r * 0.6f, cy + r * 0.6f, r * 0.12f, 0.45f, 6); star(c, r * 0.6f, cy - r * 0.6f, r * 0.12f, 0.45f, 6)
+            }
+            121 -> { // şeytan
+                val r = tarotFrame(c, w, h, "XV", "ŞEYTAN"); val cy = -h * 0.02f
+                f(c, Color.rgb(60, 40, 50)); c.drawCircle(0f, cy, r * 0.85f, fill)
+                f(c, Color.rgb(200, 60, 60))
+                path.reset(); path.moveTo(-r * 0.5f, cy - r * 0.45f); path.quadTo(-r * 0.95f, cy - r * 0.95f, -r * 0.55f, cy - r * 1.05f); path.quadTo(-r * 0.6f, cy - r * 0.75f, -r * 0.3f, cy - r * 0.5f); path.close(); c.drawPath(path, fill)
+                path.reset(); path.moveTo(r * 0.5f, cy - r * 0.45f); path.quadTo(r * 0.95f, cy - r * 0.95f, r * 0.55f, cy - r * 1.05f); path.quadTo(r * 0.6f, cy - r * 0.75f, r * 0.3f, cy - r * 0.5f); path.close(); c.drawPath(path, fill)
+                f(c, gold); star(c, 0f, cy + r * 0.05f, r * 0.55f, 0.4f, 5, 90f)
+                line.setColor(Color.rgb(150, 150, 160)); line.strokeWidth = w * 0.015f
+                for (k in 0 until 3) c.drawCircle(-r * 0.3f + k * r * 0.3f, cy + r * 0.78f, r * 0.1f, line)
+            }
+            122 -> { // mahkeme
+                val r = tarotFrame(c, w, h, "XX", "MAHKEME"); val cy = -h * 0.02f
+                f(c, Color.rgb(220, 230, 244)); c.drawCircle(-r * 0.4f, cy - r * 0.6f, r * 0.3f, fill); c.drawCircle(0f, cy - r * 0.72f, r * 0.35f, fill); c.drawCircle(r * 0.42f, cy - r * 0.6f, r * 0.3f, fill)
+                c.save(); c.rotate(25f, 0f, cy)
+                f(c, gold); tri(c, r * 0.55f, cy - r * 0.25f, r * 0.55f, cy + r * 0.25f, r * 0.05f, cy)
+                c.drawRect(-r * 0.75f, cy - r * 0.05f, r * 0.1f, cy + r * 0.05f, fill)
+                f(c, Color.WHITE); c.drawRect(-r * 0.45f, cy + r * 0.05f, -r * 0.05f, cy + r * 0.4f, fill)
+                f(c, Color.rgb(200, 60, 60)); c.drawRect(-r * 0.3f, cy + r * 0.05f, -r * 0.2f, cy + r * 0.4f, fill); c.drawRect(-r * 0.45f, cy + r * 0.18f, -r * 0.05f, cy + r * 0.27f, fill)
+                c.restore()
+                f(c, Color.rgb(120, 150, 210), 120); rect.set(-r * 0.9f, cy + r * 0.6f, r * 0.9f, cy + r * 0.95f); c.drawRoundRect(rect, r * 0.15f, r * 0.15f, fill)
             }
             112 -> { // tılsım
                 val r = tarotFrame(c, w, h, "", "TILSIM"); val cy = -h * 0.02f
