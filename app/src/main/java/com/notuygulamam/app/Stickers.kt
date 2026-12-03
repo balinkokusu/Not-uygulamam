@@ -28,7 +28,10 @@ object Stickers {
         "Tarot: Kader Çarkı", "Tarot: Güç", "Tarot: Kule", "Tarot: Yıldız", "Tarot: Ay", "Tarot: Güneş", "Tarot: Dünya",
         "Tarot: Kupa", "Tarot: Asa", "Tarot: Kılıç", "Tarot: Tılsım",
         "Tarot: Deli", "Tarot: İmparator", "Tarot: Başrahip", "Tarot: Savaş Arabası", "Tarot: Adalet",
-        "Tarot: Asılan Adam", "Tarot: Ölüm", "Tarot: Denge", "Tarot: Şeytan", "Tarot: Mahkeme"
+        "Tarot: Asılan Adam", "Tarot: Ölüm", "Tarot: Denge", "Tarot: Şeytan", "Tarot: Mahkeme",
+        "0 Deli", "I Büyücü", "II Başrahibe", "III İmparatoriçe", "IV İmparator", "V Başrahip", "VI Âşıklar",
+        "VII Savaş Arabası", "VIII Güç", "IX Ermiş", "X Kader Çarkı", "XI Adalet", "XII Asılan Adam", "XIII Ölüm",
+        "XIV Denge", "XV Şeytan", "XVI Kule", "XVII Yıldız", "XVIII Ay", "XIX Güneş", "XX Mahkeme", "XXI Dünya"
     )
     /** Çıkartma penceresindeki konu grupları. */
     val groups = listOf(
@@ -39,7 +42,8 @@ object Stickers {
         Pair("Yiyecek ve içecek", intArrayOf(22, 45, 33, 44, 41, 42, 43, 75, 79)),
         Pair("Sağlık ve spor", intArrayOf(68, 69, 70, 73, 74)),
         Pair("Gezi, kutlama ve eğlence", intArrayOf(71, 72, 47, 56, 57, 46, 29, 49)),
-        Pair("Tarot kartları", intArrayOf(96, 113, 97, 98, 99, 114, 115, 100, 116, 103, 101, 102, 117, 118, 119, 120, 121, 104, 105, 106, 107, 122, 108, 109, 110, 111, 112))
+        // Rider-Waite-Smith, 1909 baskısı (Pamela Colman Smith), kamu malı. Eski çizim kartlar (96-122) listeden kalktı, eklenmiş olanlar yine çizilir.
+        Pair("Tarot kartları (Rider-Waite)", IntArray(22) { 123 + it })
     )
     private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = android.graphics.Typeface.DEFAULT_BOLD }
 
@@ -101,11 +105,26 @@ object Stickers {
         return w * 0.32f
     }
 
+    private var assets: android.content.res.AssetManager? = null
+    private val bmpCache = android.util.LruCache<Int, android.graphics.Bitmap>(24)
+    private val bmpPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+
+    fun init(a: android.content.res.AssetManager) { assets = a }
+
+    private fun tarotBitmap(n: Int): android.graphics.Bitmap? {
+        bmpCache.get(n)?.let { return it }
+        val a = assets ?: return null
+        return try {
+            a.open(String.format(java.util.Locale.ROOT, "tarot/%02d.jpg", n)).use { android.graphics.BitmapFactory.decodeStream(it) }
+                ?.also { bmpCache.put(n, it) }
+        } catch (e: Exception) { null }
+    }
+
     /** Çıkartmanın genişlik/yükseklik oranı. */
     fun aspect(kind: Int): Float = when (kind) {
         6, 7 -> 3.2f
         in 62..67, in 81..95 -> 3.2f
-        in 96..122 -> 0.6f
+        in 96..122, in 123..144 -> 0.6f
         8 -> 2.6f
         9 -> 0.55f
         11 -> 1.8f
@@ -772,6 +791,19 @@ object Stickers {
             93 -> banner(c, w, h, Color.rgb(240, 130, 60), "SPOR")
             94 -> banner(c, w, h, Color.rgb(60, 150, 100), "ÖDEME")
             95 -> banner(c, w, h, Color.rgb(84, 84, 170), "PROJE")
+            in 123..144 -> { // Rider-Waite kartı (görsel)
+                val b = tarotBitmap(kind - 123)
+                rect.set(-w / 2f, -h / 2f, w / 2f, h / 2f)
+                if (b != null) {
+                    c.save()
+                    path.reset(); path.addRoundRect(rect, w * 0.04f, w * 0.04f, Path.Direction.CW); c.clipPath(path)
+                    c.drawBitmap(b, null, rect, bmpPaint)
+                    c.restore()
+                } else {
+                    f(c, cream); c.drawRoundRect(rect, w * 0.04f, w * 0.04f, fill)
+                    txt.setColor(navy); txt.textSize = w * 0.12f; c.drawText(names[kind], 0f, 0f, txt)
+                }
+            }
             96 -> { // kart arkası
                 val hw = w / 2f * 0.96f; val hh = h / 2f * 0.96f
                 f(c, navy); rect.set(-hw, -hh, hw, hh); c.drawRoundRect(rect, w * 0.07f, w * 0.07f, fill)

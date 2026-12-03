@@ -209,6 +209,7 @@ class LibraryActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Crash.install(this)
+        Stickers.init(assets)
         window.decorView.post { Crash.showIfAny(this) }
         d = resources.displayMetrics.density
         store = LibraryStore(File(filesDir, "library"))
