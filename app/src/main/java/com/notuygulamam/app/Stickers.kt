@@ -31,7 +31,15 @@ object Stickers {
         "Tarot: Asılan Adam", "Tarot: Ölüm", "Tarot: Denge", "Tarot: Şeytan", "Tarot: Mahkeme",
         "0 Deli", "I Büyücü", "II Başrahibe", "III İmparatoriçe", "IV İmparator", "V Başrahip", "VI Âşıklar",
         "VII Savaş Arabası", "VIII Güç", "IX Ermiş", "X Kader Çarkı", "XI Adalet", "XII Asılan Adam", "XIII Ölüm",
-        "XIV Denge", "XV Şeytan", "XVI Kule", "XVII Yıldız", "XVIII Ay", "XIX Güneş", "XX Mahkeme", "XXI Dünya"
+        "XIV Denge", "XV Şeytan", "XVI Kule", "XVII Yıldız", "XVIII Ay", "XIX Güneş", "XX Mahkeme", "XXI Dünya",
+        "As Asa", "2 Asa", "3 Asa", "4 Asa", "5 Asa", "6 Asa", "7 Asa",
+        "8 Asa", "9 Asa", "10 Asa", "Uşak Asa", "Şövalye Asa", "Kraliçe Asa", "Kral Asa",
+        "As Kupa", "2 Kupa", "3 Kupa", "4 Kupa", "5 Kupa", "6 Kupa", "7 Kupa",
+        "8 Kupa", "9 Kupa", "10 Kupa", "Uşak Kupa", "Şövalye Kupa", "Kraliçe Kupa", "Kral Kupa",
+        "As Kılıç", "2 Kılıç", "3 Kılıç", "4 Kılıç", "5 Kılıç", "6 Kılıç", "7 Kılıç",
+        "8 Kılıç", "9 Kılıç", "10 Kılıç", "Uşak Kılıç", "Şövalye Kılıç", "Kraliçe Kılıç", "Kral Kılıç",
+        "As Tılsım", "2 Tılsım", "3 Tılsım", "4 Tılsım", "5 Tılsım", "6 Tılsım", "7 Tılsım",
+        "8 Tılsım", "9 Tılsım", "10 Tılsım", "Uşak Tılsım", "Şövalye Tılsım", "Kraliçe Tılsım", "Kral Tılsım"
     )
     /** Çıkartma penceresindeki konu grupları. */
     val groups = listOf(
@@ -43,7 +51,11 @@ object Stickers {
         Pair("Sağlık ve spor", intArrayOf(68, 69, 70, 73, 74)),
         Pair("Gezi, kutlama ve eğlence", intArrayOf(71, 72, 47, 56, 57, 46, 29, 49)),
         // Rider-Waite-Smith, 1909 baskısı (Pamela Colman Smith), kamu malı. Eski çizim kartlar (96-122) listeden kalktı, eklenmiş olanlar yine çizilir.
-        Pair("Tarot kartları (Rider-Waite)", IntArray(22) { 123 + it })
+        Pair("Tarot: Büyük Arkana", IntArray(22) { 123 + it }),
+        Pair("Tarot: Asa", IntArray(14) { 145 + it }),
+        Pair("Tarot: Kupa", IntArray(14) { 159 + it }),
+        Pair("Tarot: Kılıç", IntArray(14) { 173 + it }),
+        Pair("Tarot: Tılsım", IntArray(14) { 187 + it })
     )
     private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = android.graphics.Typeface.DEFAULT_BOLD }
 
@@ -106,7 +118,7 @@ object Stickers {
     }
 
     private var assets: android.content.res.AssetManager? = null
-    private val bmpCache = android.util.LruCache<Int, android.graphics.Bitmap>(24)
+    private val bmpCache = android.util.LruCache<Int, android.graphics.Bitmap>(30)
     private val bmpPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
     fun init(a: android.content.res.AssetManager) { assets = a }
@@ -124,7 +136,7 @@ object Stickers {
     fun aspect(kind: Int): Float = when (kind) {
         6, 7 -> 3.2f
         in 62..67, in 81..95 -> 3.2f
-        in 96..122, in 123..144 -> 0.6f
+        in 96..122, in 123..200 -> 0.6f
         8 -> 2.6f
         9 -> 0.55f
         11 -> 1.8f
@@ -791,7 +803,7 @@ object Stickers {
             93 -> banner(c, w, h, Color.rgb(240, 130, 60), "SPOR")
             94 -> banner(c, w, h, Color.rgb(60, 150, 100), "ÖDEME")
             95 -> banner(c, w, h, Color.rgb(84, 84, 170), "PROJE")
-            in 123..144 -> { // Rider-Waite kartı (görsel)
+            in 123..200 -> { // Rider-Waite kartı (görsel)
                 val b = tarotBitmap(kind - 123)
                 rect.set(-w / 2f, -h / 2f, w / 2f, h / 2f)
                 if (b != null) {

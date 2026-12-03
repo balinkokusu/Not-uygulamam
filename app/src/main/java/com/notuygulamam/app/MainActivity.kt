@@ -1689,127 +1689,157 @@ class MainActivity : Activity() {
         val grid = LinearLayout(this)
         grid.orientation = LinearLayout.VERTICAL
         grid.setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
-        val tapeRow = TextView(this)
-        tapeRow.text = "Bantlar (washi bant koleksiyonu, dokununca kalkan gizleme bandı)  ›"
-        tapeRow.textSize = 14f
-        tapeRow.setTextColor(Look.accent)
-        tapeRow.setPadding(dp(4f), dp(6f), dp(4f), dp(12f))
-        tapeRow.setOnClickListener { dlg?.dismiss(); showTapeDialog() }
-        var row: LinearLayout? = null
-        for ((gName, gIds) in Stickers.groups) {
-        val gh = TextView(this)
-        gh.text = gName
-        gh.textSize = 14f
-        gh.setTextColor(Look.ink)
-        gh.setTypeface(null, android.graphics.Typeface.BOLD)
-        gh.setPadding(dp(4f), dp(14f), dp(4f), dp(4f))
-        grid.addView(gh)
-        for ((gi, k) in gIds.withIndex()) {
-            if (gi % 4 == 0) {
-                row = LinearLayout(this)
-                row.orientation = LinearLayout.HORIZONTAL
-                grid.addView(row)
-            }
-            val v = object : View(this) {
-                override fun onMeasure(w: Int, h: Int) {
-                    setMeasuredDimension(dp(86f), dp(86f))
-                }
-
-                override fun onDraw(c: android.graphics.Canvas) {
-                    val asp = Stickers.aspect(k)
-                    val box = 62f * d
-                    val sw = if (asp >= 1f) box else box * asp
-                    val sh = if (asp >= 1f) box / asp else box
-                    c.save()
-                    c.translate(width / 2f, height / 2f - 6f * d)
-                    Stickers.draw(c, k, sw, sh)
-                    c.restore()
-                    val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-                    p.setColor(Look.inkSoft)
-                    p.textSize = 10f * d
-                    p.textAlign = android.graphics.Paint.Align.CENTER
-                    c.drawText(Stickers.names[k], width / 2f, height - 4f * d, p)
-                }
-            }
-            v.setOnClickListener {
-                val asp = Stickers.aspect(k)
-                var w = 240f * asp
-                var h = 240f
-                if (w > 560f) {
-                    w = 560f
-                    h = w / asp
-                }
-                val c = draw.viewCenterOnPage()
-                val it = PageItem(PageItem.STICKER, c[0], c[1])
-                it.kind = k
-                it.w = w
-                it.h = h
-                draw.tool = Tool.OBJECT
-                draw.addItem(it)
-                refresh()
-                dlg?.dismiss()
-            }
-            row?.addView(v)
-        }
-        }
-        val mine = StickerCatalog.list(this)
-        val hd = TextView(this)
-        hd.text = "Çıkartmalarım (ayırdıklarınız)"
-        hd.textSize = 13f
-        hd.setTextColor(Look.ink)
-        hd.setPadding(dp(4f), dp(16f), dp(4f), dp(6f))
-        grid.addView(hd)
-        if (mine.isEmpty()) {
-            val t = TextView(this)
-            t.text = "Henüz yok. Toplu çıkartma görselini seçip \"Çıkartmalara ayır\" derseniz parçalar burada birikir."
-            t.textSize = 12f
-            t.setTextColor(Look.inkSoft)
-            t.setPadding(dp(4f), 0, dp(4f), dp(8f))
-            grid.addView(t)
-        } else {
-            val hint = TextView(this)
-            hint.text = "Dokunarak ekleyin; silmek için basılı tutun."
-            hint.textSize = 11f
-            hint.setTextColor(Look.inkSoft)
-            hint.setPadding(dp(4f), 0, dp(4f), dp(6f))
-            grid.addView(hint)
-            var crow: LinearLayout? = null
-            for ((ci, f) in mine.withIndex()) {
-                if (ci % 4 == 0) {
-                    crow = LinearLayout(this)
-                    crow.orientation = LinearLayout.HORIZONTAL
-                    grid.addView(crow)
-                }
-                val opts = android.graphics.BitmapFactory.Options()
-                opts.inSampleSize = 1
-                val tb = android.graphics.BitmapFactory.decodeFile(f.absolutePath, opts) ?: continue
-                val iv = ImageView(this)
-                iv.setImageBitmap(tb)
-                iv.scaleType = ImageView.ScaleType.FIT_CENTER
-                iv.setPadding(dp(5f), dp(5f), dp(5f), dp(5f))
-                iv.setOnClickListener {
-                    addCatalogSticker(f, null)
-                    dlg?.dismiss()
-                }
-                iv.setOnLongClickListener {
-                    AlertDialog.Builder(this).setTitle("Bu çıkartma katalogdan silinsin mi?")
-                        .setPositiveButton("Sil") { _, _ -> f.delete(); dlg?.dismiss(); showStickerDialog() }
-                        .setNegativeButton("Vazgeç", null).show()
-                    true
-                }
-                crow?.addView(iv, LinearLayout.LayoutParams(dp(86f), dp(86f)))
-            }
-        }
         val sv = ScrollView(this)
         sv.addView(grid)
+        val prefs = getSharedPreferences("ayar", MODE_PRIVATE)
+
+        fun fillGroup(ids: IntArray) {
+            grid.removeAllViews()
+            var row: LinearLayout? = null
+            for ((gi, k) in ids.withIndex()) {
+                if (gi % 4 == 0) {
+                    row = LinearLayout(this)
+                    row.orientation = LinearLayout.HORIZONTAL
+                    grid.addView(row)
+                }
+                val v = object : View(this) {
+                    override fun onMeasure(w: Int, h: Int) {
+                        setMeasuredDimension(dp(86f), dp(86f))
+                    }
+
+                    override fun onDraw(c: android.graphics.Canvas) {
+                        val asp = Stickers.aspect(k)
+                        val box = 62f * d
+                        val sw = if (asp >= 1f) box else box * asp
+                        val sh = if (asp >= 1f) box / asp else box
+                        c.save()
+                        c.translate(width / 2f, height / 2f - 6f * d)
+                        Stickers.draw(c, k, sw, sh)
+                        c.restore()
+                        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                        p.setColor(Look.inkSoft)
+                        p.textSize = 10f * d
+                        p.textAlign = android.graphics.Paint.Align.CENTER
+                        c.drawText(Stickers.names[k], width / 2f, height - 4f * d, p)
+                    }
+                }
+                v.setOnClickListener {
+                    val asp = Stickers.aspect(k)
+                    var w = 240f * asp
+                    var h = 240f
+                    if (w > 560f) {
+                        w = 560f
+                        h = w / asp
+                    }
+                    val c = draw.viewCenterOnPage()
+                    val it = PageItem(PageItem.STICKER, c[0], c[1])
+                    it.kind = k
+                    it.w = w
+                    it.h = h
+                    draw.tool = Tool.OBJECT
+                    draw.addItem(it)
+                    refresh()
+                    dlg?.dismiss()
+                }
+                row?.addView(v)
+            }
+        }
+
+        fun fillMine() {
+            grid.removeAllViews()
+            val mine = StickerCatalog.list(this)
+            val hd = TextView(this)
+            hd.text = "Çıkartmalarım (ayırdıklarınız)"
+            hd.textSize = 13f
+            hd.setTextColor(Look.ink)
+            hd.setPadding(dp(4f), dp(16f), dp(4f), dp(6f))
+            grid.addView(hd)
+            if (mine.isEmpty()) {
+                val t = TextView(this)
+                t.text = "Henüz yok. Toplu çıkartma görselini seçip \"Çıkartmalara ayır\" derseniz parçalar burada birikir."
+                t.textSize = 12f
+                t.setTextColor(Look.inkSoft)
+                t.setPadding(dp(4f), 0, dp(4f), dp(8f))
+                grid.addView(t)
+            } else {
+                val hint = TextView(this)
+                hint.text = "Dokunarak ekleyin; silmek için basılı tutun."
+                hint.textSize = 11f
+                hint.setTextColor(Look.inkSoft)
+                hint.setPadding(dp(4f), 0, dp(4f), dp(6f))
+                grid.addView(hint)
+                var crow: LinearLayout? = null
+                for ((ci, f) in mine.withIndex()) {
+                    if (ci % 4 == 0) {
+                        crow = LinearLayout(this)
+                        crow.orientation = LinearLayout.HORIZONTAL
+                        grid.addView(crow)
+                    }
+                    val opts = android.graphics.BitmapFactory.Options()
+                    opts.inSampleSize = 1
+                    val tb = android.graphics.BitmapFactory.decodeFile(f.absolutePath, opts) ?: continue
+                    val iv = ImageView(this)
+                    iv.setImageBitmap(tb)
+                    iv.scaleType = ImageView.ScaleType.FIT_CENTER
+                    iv.setPadding(dp(5f), dp(5f), dp(5f), dp(5f))
+                    iv.setOnClickListener {
+                        addCatalogSticker(f, null)
+                        dlg?.dismiss()
+                    }
+                    iv.setOnLongClickListener {
+                        AlertDialog.Builder(this).setTitle("Bu çıkartma katalogdan silinsin mi?")
+                            .setPositiveButton("Sil") { _, _ -> f.delete(); dlg?.dismiss(); showStickerDialog() }
+                            .setNegativeButton("Vazgeç", null).show()
+                        true
+                    }
+                    crow?.addView(iv, LinearLayout.LayoutParams(dp(86f), dp(86f)))
+                }
+            }
+        }
+
+        // sol menü: kategoriler (gündelik olanlar başta), altında diğer eklentiler
         val side = LinearLayout(this)
         side.orientation = LinearLayout.VERTICAL
-        side.setPadding(dp(8f), dp(8f), dp(14f), dp(8f))
+        side.setPadding(dp(8f), dp(8f), dp(8f), dp(8f))
+        val catViews = ArrayList<TextView>()
+        fun paintCats(sel: Int) {
+            for ((i, t) in catViews.withIndex()) {
+                val g = android.graphics.drawable.GradientDrawable()
+                g.cornerRadius = dp(12f).toFloat()
+                g.setColor(if (i == sel) Look.accentSoft else Color.TRANSPARENT)
+                t.background = g
+                t.setTypeface(null, if (i == sel) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+            }
+        }
+        val cats = ArrayList<Pair<String, () -> Unit>>()
+        for ((gName, gIds) in Stickers.groups) cats.add(Pair("$gName (${gIds.size})") { fillGroup(gIds) })
+        cats.add(Pair("Çıkartmalarım") { fillMine() })
+        val head = TextView(this)
+        head.text = "Kategoriler"
+        head.textSize = 13f
+        head.setTextColor(Look.inkSoft)
+        head.setPadding(dp(8f), 0, 0, dp(6f))
+        side.addView(head)
+        for ((i, c) in cats.withIndex()) {
+            val t = TextView(this)
+            t.text = c.first
+            t.textSize = 14f
+            t.setTextColor(Look.ink)
+            t.setPadding(dp(12f), dp(10f), dp(10f), dp(10f))
+            t.setOnClickListener {
+                prefs.edit().putInt("cikartma_kategori", i).apply()
+                paintCats(i)
+                c.second()
+                sv.scrollTo(0, 0)
+            }
+            catViews.add(t)
+            side.addView(t, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        }
         val sideHead = TextView(this)
         sideHead.text = "Diğer eklentiler"
         sideHead.textSize = 13f
         sideHead.setTextColor(Look.inkSoft)
-        sideHead.setPadding(dp(4f), 0, 0, dp(8f))
+        sideHead.setPadding(dp(8f), dp(16f), 0, dp(8f))
         side.addView(sideHead)
         fun sideBtn(label: String, act: () -> Unit) {
             val b = TextView(this)
@@ -1836,10 +1866,15 @@ class MainActivity : Activity() {
             AlertDialog.Builder(this).setTitle("Hatırlatıcılarım").setView(bd)
                 .setPositiveButton("Kapat", null).show()
         }
+        val start = prefs.getInt("cikartma_kategori", 0).coerceIn(0, cats.size - 1)
+        paintCats(start)
+        cats[start].second()
+        val sideScroll = ScrollView(this)
+        sideScroll.addView(side)
         val wrap = LinearLayout(this)
         wrap.orientation = LinearLayout.HORIZONTAL
-        wrap.addView(sv, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        wrap.addView(side, LinearLayout.LayoutParams(dp(230f), LinearLayout.LayoutParams.WRAP_CONTENT))
+        wrap.addView(sideScroll, LinearLayout.LayoutParams(dp(250f), dp(560f)))
+        wrap.addView(sv, LinearLayout.LayoutParams(0, dp(560f), 1f))
         dlg = AlertDialog.Builder(this)
             .setTitle("Çıkartmalar ve eklentiler")
             .setView(wrap)

@@ -1,4 +1,4 @@
-Rider-Waite-Smith tarot destesi, Büyük Arkana (22 kart).
+Rider-Waite-Smith tarot destesi, 78 kartın tamamı (Büyük Arkana 00-21; Asa 22-35, Kupa 36-49, Kılıç 50-63, Tılsım 64-77).
 Çizer: Pamela Colman Smith (1878-1951), tasarım: Arthur Edward Waite. Yayın: William Rider & Son, Londra, 1909.
 Görseller 1909 "Pamela-A" baskısının taramalarıdır (Steve-P.org restorasyonu, github.com/mixvlad/TarotCards üzerinden).
 ABD'de 1909 yayını olduğu için, Birleşik Krallık ve AB'de 1 Ocak 2022'den beri (çizerin ölümünden 70 yıl sonra) kamu malıdır.
