@@ -22,12 +22,13 @@ enum class Paper(val label: String) {
     MONTH_L("aylık, 2 sayfa (sol yarı)"), MONTH_R("aylık, 2 sayfa (sağ yarı)"),
     WEEK_V("haftalık ajanda (dikey)"), WEEK_H("haftalık ajanda (yatay, saatli)"),
     PROJECT("proje takibi"), PAYMENTS("ödeme planı"), EXPENSE("proje harcama sayfası"),
-    VISION("hayal panosu"), MANIFEST("manifest sayfası"), FUTURE("gelecek planlayıcı");
+    VISION("hayal panosu"), MANIFEST("manifest sayfası"), FUTURE("gelecek planlayıcı"),
+    DAY_L("günlük ajanda: saatli plan (sol)"), DAY_R("günlük ajanda: öncelik, su, öğün (sağ)");
 
     /** Ay seçimi isteyen takvim kâğıtları. */
     fun isMonthly() = this == MONTHLY || this == MONTH_L || this == MONTH_R
     /** Tarihini kendi taşıyan kâğıtlar; bunlara otomatik tarih ayracı eklenmez. */
-    fun isCalendar() = isMonthly() || this == YEAR || this == WEEK_V || this == WEEK_H || this == COVER
+    fun isCalendar() = isMonthly() || this == YEAR || this == WEEK_V || this == WEEK_H || this == COVER || this == DAY_L || this == DAY_R
 }
 
 /** Bir çizgi; koordinatlar ve kalınlık sayfa birimindedir, ekran çözünürlüğünden bağımsızdır. */

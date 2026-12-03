@@ -332,6 +332,8 @@ class PageRenderer {
             Paper.VISION -> drawVision(c)
             Paper.MANIFEST -> drawManifest(c)
             Paper.FUTURE -> drawFuture(c)
+            Paper.DAY_L -> drawDayPlan(c, page)
+            Paper.DAY_R -> drawDayCare(c, page)
             Paper.MONTH_L -> drawMonthHalf(c, page, false)
             Paper.MONTH_R -> drawMonthHalf(c, page, true)
             Paper.WEEK_V -> drawWeekAgenda(c, page, false)
@@ -613,6 +615,143 @@ class PageRenderer {
             c.drawLine(x + 120f, y + bh - 20f, x + bw - 20f, y + bh - 20f, paperPaint)
         }
         field(c, "Bu planı gözden geçireceğim tarih:", 80f, DH - 90f, 1120f)
+    }
+
+    /** Günün başlığı: büyük gün numarası, gün adı, ay ve yıl. dateKey = yyyymmdd; yoksa boş satır. */
+    private fun dayHeader(c: Canvas, page: PageData, rightAlign: Boolean) {
+        val k = page.dateKey
+        if (k > 0) {
+            val y = k / 10000; val m = (k / 100) % 100; val d = k % 100
+            val cal = Calendar.getInstance(); cal.clear(); cal.set(y, m - 1, d)
+            val wd = arrayOf("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")[(cal.get(Calendar.DAY_OF_WEEK) + 5) % 7]
+            if (!rightAlign) {
+                label(c, d.toString(), 80f, 150f, 96f, ink, true)
+                textPaint.textSize = 96f; textPaint.typeface = Typeface.DEFAULT_BOLD
+                val x = 80f + textPaint.measureText(d.toString()) + 22f
+                label(c, wd, x, 98f, 34f, ink, true)
+                label(c, Planner.MONTHS[m - 1] + " " + y, x, 144f, 28f, soft)
+            } else {
+                label(c, "$d ${Planner.MONTHS[m - 1]} · $wd", 1120f, 120f, 30f, soft, false, Paint.Align.RIGHT)
+            }
+        } else if (!rightAlign) {
+            label(c, "Tarih:", 80f, 120f, 30f, soft)
+            c.drawLine(180f, 124f, 600f, 124f, paperPaint)
+        }
+        c.drawLine(80f, 172f, 1120f, 172f, boxPaint)
+    }
+
+    /** Günlük sol sayfa: 06:00-22:00 arası saatli plan (gün içindeki zamana göre yumuşak renkler) ve yan not sütunu. */
+    private fun drawDayPlan(c: Canvas, page: PageData) {
+        dayHeader(c, page, false)
+        val top = 200f
+        val bottom = DH - 70f
+        val hours = 17
+        val rh = (bottom - top) / hours
+        val tx = 80f
+        val tw = 120f
+        val gx = tx + tw
+        val gw = 620f
+        // sabah (sarı), öğle (şeftali), öğleden sonra (yeşil), akşam (mavi), gece (lila)
+        fun tone(h: Int): Int = when {
+            h < 9 -> Color.rgb(255, 244, 204)
+            h < 12 -> Color.rgb(255, 228, 210)
+            h < 15 -> Color.rgb(226, 242, 222)
+            h < 18 -> Color.rgb(222, 236, 248)
+            else -> Color.rgb(236, 228, 248)
+        }
+        for (i in 0 until hours) {
+            val h = 6 + i
+            val y = top + i * rh
+            fillPaint.setColor(tone(h))
+            c.drawRect(gx, y, gx + gw, y + rh, fillPaint)
+            label(c, String.format("%02d:00", h), gx - 16f, y + 34f, 24f, soft, false, Paint.Align.RIGHT)
+            c.drawLine(gx, y, gx + gw, y, boxPaint)
+            c.drawLine(gx + 12f, y + rh / 2f, gx + gw - 12f, y + rh / 2f, paperPaint)
+        }
+        c.drawLine(gx, bottom, gx + gw, bottom, boxPaint)
+        c.drawLine(gx, top, gx, bottom, boxPaint)
+        c.drawLine(gx + gw, top, gx + gw, bottom, boxPaint)
+        val nx = gx + gw + 30f
+        box(c, nx, top, 1120f - nx, bottom - top, "Notlar")
+        var ly = top + 110f
+        while (ly < bottom - 20f) { c.drawLine(nx + 16f, ly, 1104f, ly, paperPaint); ly += 54f }
+    }
+
+    /** Günlük sağ sayfa: üç öncelik, yapılacaklar, su, öğünler, ruh hâli ve şükran. */
+    private fun drawDayCare(c: Canvas, page: PageData) {
+        dayHeader(c, page, true)
+        val x = 80f
+        val w = 1040f
+        box(c, x, 200f, w, 230f, "Günün üç önceliği")
+        for (i in 0 until 3) {
+            val y = 200f + 100f + i * 52f
+            dot(c, x + 34f, y - 8f, 15f, Color.rgb(250, 214, 120))
+            label(c, (i + 1).toString(), x + 34f, y, 22f, ink, true, Paint.Align.CENTER)
+            c.drawLine(x + 64f, y + 4f, x + w - 20f, y + 4f, paperPaint)
+        }
+        val half = (w - 24f) / 2f
+        box(c, x, 450f, half, 520f, "Yapılacaklar")
+        for (i in 0 until 8) {
+            val y = 450f + 96f + i * 54f
+            c.drawRect(x + 22f, y - 24f, x + 46f, y, boxPaint)
+            c.drawLine(x + 60f, y, x + half - 20f, y, paperPaint)
+        }
+        val rx = x + half + 24f
+        box(c, rx, 450f, half, 250f, "Öğünler")
+        val meals = arrayOf("Kahvaltı", "Öğle", "Akşam", "Ara öğün")
+        for ((i, m) in meals.withIndex()) {
+            val y = 450f + 96f + i * 44f
+            label(c, m, rx + 20f, y, 22f, soft)
+            c.drawLine(rx + 140f, y + 4f, rx + half - 20f, y + 4f, paperPaint)
+        }
+        box(c, rx, 720f, half, 120f, "Su")
+        for (i in 0 until 8) {
+            val cx = rx + 40f + i * ((half - 70f) / 7f)
+            drop(c, cx, 720f + 84f, 15f)
+        }
+        box(c, rx, 860f, half, 110f, "Ruh hâli")
+        for (i in 0 until 5) {
+            val cx = rx + 50f + i * ((half - 100f) / 4f)
+            c.drawCircle(cx, 860f + 74f, 18f, boxPaint)
+        }
+        box(c, x, 990f, w, 120f, "Bugün şükrettiğim")
+        c.drawLine(x + 20f, 990f + 92f, x + w - 20f, 990f + 92f, paperPaint)
+        box(c, x, 1130f, w, DH - 70f - 1130f, "Notlar")
+        var ly = 1130f + 100f
+        while (ly < DH - 90f) { c.drawLine(x + 20f, ly, x + w - 20f, ly, paperPaint); ly += 54f }
+    }
+
+    private fun dot(c: Canvas, x: Float, y: Float, r: Float, col: Int) {
+        fillPaint.setColor(col); c.drawCircle(x, y, r, fillPaint)
+    }
+
+    private fun drop(c: Canvas, x: Float, y: Float, r: Float) {
+        val p = android.graphics.Path()
+        p.moveTo(x, y - r * 1.6f)
+        p.quadTo(x + r * 1.1f, y - r * 0.2f, x + r, y + r * 0.2f)
+        p.arcTo(x - r, y - r * 0.8f, x + r, y + r * 1.2f, 0f, 180f, false)
+        p.quadTo(x - r * 1.1f, y - r * 0.2f, x, y - r * 1.6f)
+        fillPaint.setColor(Color.rgb(226, 238, 250)); c.drawPath(p, fillPaint)
+        c.drawPath(p, boxPaint)
+    }
+
+    /** Aylık bakış ızgarasında (iki sayfalık ay görünümü) dokunulan günün tarihi; boş hücrede 0. */
+    fun monthHalfDayAt(page: PageData, x: Float, y: Float): Int {
+        if (page.paper != Paper.MONTH_L && page.paper != Paper.MONTH_R) return 0
+        val right = page.paper == Paper.MONTH_R
+        val nowCal = Calendar.getInstance()
+        val calY = if (page.calYear > 0) page.calYear else nowCal.get(Calendar.YEAR)
+        val calM = if (page.calMonth in 1..12) page.calMonth else nowCal.get(Calendar.MONTH) + 1
+        val x0 = 70f; val cw = 1060f / 4f; val top = 190f; val headH = 50f
+        val rh = (DH - 70f - top - headH) / 6f
+        val gridTop = top + headH
+        val first = if (right) 4 else 0
+        val cols = if (right) 3 else 4
+        val col = ((x - x0) / cw).toInt(); val row = ((y - gridTop) / rh).toInt()
+        if (x < x0 || y < gridTop || col !in 0 until cols || row !in 0 until 6) return 0
+        val (off, n) = monthShape(calY, calM)
+        val d = row * 7 + first + col - off + 1
+        return if (d in 1..n) calY * 10000 + calM * 100 + d else 0
     }
 
     /** İki sayfaya yayılan aylık görünüm: solda Pzt–Per, sağda Cum–Paz ve not sütunu. */

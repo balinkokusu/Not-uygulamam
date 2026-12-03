@@ -70,6 +70,38 @@ object Planner {
         return nb
     }
 
+    /**
+     * Günlük saatli ajanda: kapak, yıllık takvim; her ay için iki sayfalık aylık bakış ve her gün için iki sayfa
+     * (solda saatli plan, sağda öncelikler/su/öğün). Aylık bakışta bir güne parmakla dokununca o güne gidilir.
+     */
+    fun buildDaily(year: Int): Notebook {
+        val nb = Notebook()
+        val cover = PageData(paper = Paper.COVER)
+        cover.calYear = year
+        nb.pages.add(cover)
+        nb.tabs.add(Tab("Kapak", Color.rgb(240, 200, 190), cover, false, 2))
+        val yearPage = PageData(paper = Paper.YEAR)
+        yearPage.calYear = year
+        nb.pages.add(yearPage)
+        nb.tabs.add(Tab(year.toString(), Color.rgb(205, 205, 215), yearPage, false, 1))
+        val cal = java.util.Calendar.getInstance()
+        for (m in 1..12) {
+            val ml = PageData(paper = Paper.MONTH_L); ml.calYear = year; ml.calMonth = m
+            val mr = PageData(paper = Paper.MONTH_R); mr.calYear = year; mr.calMonth = m
+            nb.pages.add(ml); nb.pages.add(mr)
+            nb.tabs.add(Tab(SHORT[m - 1], colors[m - 1], ml, false, 1))
+            cal.clear(); cal.set(year, m - 1, 1)
+            val n = cal.getActualMaximum(java.util.Calendar.DAY_OF_MONTH)
+            for (d in 1..n) {
+                val key = year * 10000 + m * 100 + d
+                val l = PageData(paper = Paper.DAY_L); l.dateKey = key
+                val r = PageData(paper = Paper.DAY_R); r.dateKey = key
+                nb.pages.add(l); nb.pages.add(r)
+            }
+        }
+        return nb
+    }
+
     fun build(year: Int): Notebook {
         val nb = Notebook()
         val cover = PageData(paper = Paper.COVER)

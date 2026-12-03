@@ -2227,7 +2227,7 @@ class DrawView(context: Context) : View(context) {
                 val gy = pageY(e.y)
                 val t = page.items.lastOrNull { it.type == PageItem.IMAGE && it.kind == TAPE_KIND && itemHit(it, gx, gy) }
                 if (t != null) toggleTape(t)
-                else if (page.pdfName != null) onLinkTap?.invoke(page, gx / page.width, gy / page.height)
+                else onLinkTap?.invoke(page, gx / page.width, gy / page.height)
             }
             return true
         }
@@ -3434,7 +3434,7 @@ class DrawView(context: Context) : View(context) {
                     val gy = pageY(e.y)
                     val t = page.items.lastOrNull { it.type == PageItem.IMAGE && it.kind == TAPE_KIND && itemHit(it, gx, gy) }
                     if (t != null) toggleTape(t)
-                    else if (page.pdfName != null) onLinkTap?.invoke(page, gx / page.width, gy / page.height)
+                    else onLinkTap?.invoke(page, gx / page.width, gy / page.height)
                 }
                 return true
             }

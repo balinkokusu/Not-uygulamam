@@ -694,7 +694,8 @@ class LibraryActivity : Activity() {
             .setTitle("Yeni")
             .setItems(arrayOf("Yeni defter", "Planlayıcı $plannerYear (hazır defter)", "Planlayıcı ${plannerYear + 1}",
                 "Ajanda $plannerYear · dikey haftalık", "Ajanda $plannerYear · yatay haftalık (saatli)",
-                "Ajanda ${plannerYear + 1} · dikey haftalık", "Ajanda ${plannerYear + 1} · yatay haftalık (saatli)", "Yeni klasör")) { _, which ->
+                "Ajanda ${plannerYear + 1} · dikey haftalık", "Ajanda ${plannerYear + 1} · yatay haftalık (saatli)",
+                "Günlük ajanda $plannerYear · her gün 2 sayfa (saatli)", "Günlük ajanda ${plannerYear + 1} · her gün 2 sayfa (saatli)", "Yeni klasör")) { _, which ->
                 when (which) {
                     0 -> showEditor(null, false)
                     1 -> showEditor(null, false, plannerYear)
@@ -703,6 +704,8 @@ class LibraryActivity : Activity() {
                     4 -> showEditor(null, false, plannerYear + 20000)
                     5 -> showEditor(null, false, plannerYear + 1 + 10000)
                     6 -> showEditor(null, false, plannerYear + 1 + 20000)
+                    7 -> showEditor(null, false, plannerYear + 30000)
+                    8 -> showEditor(null, false, plannerYear + 1 + 30000)
                     else -> showEditor(null, true)
                 }
             }
@@ -939,7 +942,7 @@ class LibraryActivity : Activity() {
                     if (!isFolder) {
                         val nb: Notebook
                         if (paperIdx >= Paper.values().size) {
-                            nb = if (plannerKind > 0) Planner.buildAgenda(plannerYear, plannerKind == 2) else Planner.build(plannerYear)
+                            nb = if (plannerKind == 3) Planner.buildDaily(plannerYear) else if (plannerKind > 0) Planner.buildAgenda(plannerYear, plannerKind == 2) else Planner.build(plannerYear)
                         } else {
                             nb = Notebook()
                             nb.pages.add(PageData(paper = Paper.values()[paperIdx]))

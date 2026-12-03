@@ -2387,6 +2387,18 @@ class MainActivity : Activity() {
 
     /** İçe aktarılan PDF'teki sayfa içi bağlantıyı izler (ör. ajandadaki ay ve gün sekmeleri). */
     private fun followPdfLink(pg: PageData, fx: Float, fy: Float): Boolean {
+        // kendi ajandamız: aylık bakışta güne dokununca o günün sayfasına git
+        if (pg.paper == Paper.MONTH_L || pg.paper == Paper.MONTH_R) {
+            val k = minOf(pg.width / 1200f, pg.height / 1700f)
+            val tx = (fx * pg.width - (pg.width - 1200f * k) / 2f) / k
+            val ty = (fy * pg.height - (pg.height - 1700f * k) / 2f) / k
+            val key = PageRenderer().monthHalfDayAt(pg, tx, ty)
+            if (key == 0) return false
+            val idx = nb.pages.indexOfFirst { it.dateKey == key && it.paper == Paper.DAY_L }
+            if (idx < 0) return false
+            gotoPage(idx)
+            return true
+        }
         val name = pg.pdfName ?: return false
         val m = PdfLinks.get(pdfDir(), name)
         if (m == null) {
