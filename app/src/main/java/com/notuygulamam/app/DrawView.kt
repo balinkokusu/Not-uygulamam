@@ -518,6 +518,9 @@ class DrawView(context: Context) : View(context) {
     private var lastDrawTool = Tool.PEN
     var onToolToggled: (() -> Unit)? = null
 
+    /** PDF sayfasında parmakla kısa dokunuş: (sayfa, x kesri, y kesri). Bağlantıya gidildiyse true. */
+    var onLinkTap: ((PageData, Float, Float) -> Boolean)? = null
+
     /** Kalem ekranda kısa bir süre kıpırdamadan basılı tutulunca çağrılır (yay biçimli araç menüsü için). */
     var onToolMenu: ((Float, Float) -> Unit)? = null
     private var menuPending = false
@@ -2224,6 +2227,7 @@ class DrawView(context: Context) : View(context) {
                 val gy = pageY(e.y)
                 val t = page.items.lastOrNull { it.type == PageItem.IMAGE && it.kind == TAPE_KIND && itemHit(it, gx, gy) }
                 if (t != null) toggleTape(t)
+                else if (page.pdfName != null) onLinkTap?.invoke(page, gx / page.width, gy / page.height)
             }
             return true
         }
@@ -3430,6 +3434,7 @@ class DrawView(context: Context) : View(context) {
                     val gy = pageY(e.y)
                     val t = page.items.lastOrNull { it.type == PageItem.IMAGE && it.kind == TAPE_KIND && itemHit(it, gx, gy) }
                     if (t != null) toggleTape(t)
+                    else if (page.pdfName != null) onLinkTap?.invoke(page, gx / page.width, gy / page.height)
                 }
                 return true
             }

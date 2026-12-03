@@ -2064,6 +2064,8 @@ class MainActivity : Activity() {
 
     /** Açık sayfa(lar)ı çizim alanına yükler; çift sayfa görünümünde çift numaralı sayfadan başlayan ikiliyi gösterir. */
     private fun showCurrent() {
+        // PDF sayfasıysa bağlantıları önceden hazırla (ilk dokunuşta beklememek için)
+        nb.pages.getOrNull(nb.current)?.pdfName?.let { PdfLinks.get(pdfDir(), it) }
         if (spread) {
             nb.current -= nb.current % 2
             if (nb.current + 1 >= nb.pages.size) {
@@ -2346,6 +2348,30 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    private var linkWaitShown = false
+
+    /** İçe aktarılan PDF'teki sayfa içi bağlantıyı izler (ör. ajandadaki ay ve gün sekmeleri). */
+    private fun followPdfLink(pg: PageData, fx: Float, fy: Float): Boolean {
+        val name = pg.pdfName ?: return false
+        val m = PdfLinks.get(pdfDir(), name)
+        if (m == null) {
+            if (!linkWaitShown) {
+                linkWaitShown = true
+                Toast.makeText(this, "PDF bağlantıları hazırlanıyor, birkaç saniye sonra tekrar dokunun", Toast.LENGTH_SHORT).show()
+            }
+            return false
+        }
+        val pad = 0.004f
+        val l = m[pg.pdfIndex]?.lastOrNull { fx >= it.x0 - pad && fx <= it.x1 + pad && fy >= it.y0 - pad && fy <= it.y1 + pad } ?: return false
+        val idx = nb.pages.indexOfFirst { it.pdfName == name && it.pdfIndex == l.target }
+        if (idx < 0) {
+            Toast.makeText(this, "Bağlantının gittiği sayfa defterde yok (silinmiş olabilir)", Toast.LENGTH_SHORT).show()
+            return true
+        }
+        gotoPage(idx)
+        return true
+    }
+
     private fun insertPdfPages(name: String, sizes: List<Pair<Int, Int>>) {
         if (sizes.isEmpty()) return
         val at = nb.current + 1
@@ -2358,6 +2384,11 @@ class MainActivity : Activity() {
         }
         gotoPage(at)
         Toast.makeText(this, "${sizes.size} sayfa eklendi", Toast.LENGTH_SHORT).show()
+        // sayfa içi bağlantılar arka planda okunur; parmakla dokununca çalışır
+        PdfLinks.get(pdfDir(), name) { runOnUiThread {
+            val n = PdfLinks.get(pdfDir(), name)?.values?.sumOf { it.size } ?: 0
+            if (n > 0) Toast.makeText(this, "PDF'teki $n bağlantı etkin: parmakla dokunarak gidebilirsiniz", Toast.LENGTH_LONG).show()
+        } }
     }
 
     /** Açık sayfanın ayı (yyyymm): sayfanın tarihinden, yoksa takvim sayfasından, yoksa geriye doğru en yakın tarihli sayfadan bulunur. */
@@ -3425,6 +3456,7 @@ class MainActivity : Activity() {
             markWritten()
             scheduleSave()
         }
+        draw.onLinkTap = { pg, fx, fy -> followPdfLink(pg, fx, fy) }
         draw.onToolMenu = { x, y -> runOnUiThread { showToolArc(x, y) } }
         draw.onToolToggled = {
             settingsPopup?.dismiss()
